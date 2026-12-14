@@ -127,11 +127,11 @@ export const siteConfig: SiteConfig = {
     tagline: 'Production systems engineering.',
   },
   contact: {
-    email: 'YOUR_EMAIL',
+    email: 'shahkirtanshah@gmail.com',
     defaultSubject: 'System Scope / Blocker Review',
     defaultBody:
       'Goal (0 -> 1 custom system or blocker removal):\n\nStack (React / FastAPI / Supabase / Stripe / AI):\n\nProject spec, repo summary, or error log:',
-    githubUrl: 'YOUR_GITHUB_URL',
+    githubUrl: 'https://github.com/KIRTAN0902',
     linkedinUrl: 'https://www.linkedin.com/in/kirtan-shah-b77792272',
   },
   nav: {
