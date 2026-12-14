@@ -4,6 +4,7 @@ import { ContactFooter } from './components/ContactFooter';
 import { DiagnosticsBento } from './components/DiagnosticsBento';
 import { Hero } from './components/Hero';
 import { SafeAccessPipeline } from './components/SafeAccessPipeline';
+import { ShippedSystems } from './components/ShippedSystems';
 import { TopBar } from './components/TopBar';
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
           <Hero />
           <CapabilityMarquee />
           <DiagnosticsBento />
+          <ShippedSystems />
           <SafeAccessPipeline />
         </main>
         <ContactFooter />

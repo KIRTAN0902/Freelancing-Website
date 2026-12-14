@@ -51,6 +51,9 @@ export function ContactFooter() {
 
         <div className="relative z-10 mx-auto max-w-[1160px] px-5 py-20 sm:px-8 sm:py-24">
           <div className="mx-auto max-w-[760px] rounded-[12px] border border-[#24242C] bg-[#0D0D10]/90 px-6 py-12 text-center backdrop-blur-sm sm:px-12 sm:py-14">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]">
+              {footer.eyebrow}
+            </p>
             <h2 className="text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-[#FAFAFA]">
               {footer.headline}
             </h2>
@@ -105,6 +108,10 @@ export function ContactFooter() {
                 {copied ? `Email ${contact.email} copied to clipboard.` : ''}
               </span>
             </div>
+
+            <p className="mt-4 font-mono text-[11px] leading-[1.6] tracking-[0.02em] text-[#71717A]">
+              {footer.expectationLine}
+            </p>
 
             {/* Clean Footer Links (Site 1 ONLY) */}
             <div className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-[#1D1D23] pt-6 font-mono text-[12px] text-[#A1A1AA]">

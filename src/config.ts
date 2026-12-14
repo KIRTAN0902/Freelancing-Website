@@ -50,6 +50,16 @@ export interface PipelineNode {
   caption: string;
 }
 
+export interface ShippedSystemItem {
+  id: string;
+  codename: string;
+  subtitle: string;
+  problem: string;
+  architecture: string;
+  stack: readonly string[];
+  walkthroughUrl?: string;
+}
+
 export interface SiteConfig {
   brand: {
     name: string;
@@ -86,6 +96,12 @@ export interface SiteConfig {
     heading: string;
     items: readonly DiagnosticCardItem[];
   };
+  shippedSystems: {
+    id: string;
+    eyebrow: string;
+    heading: string;
+    items: readonly ShippedSystemItem[];
+  };
   workflow: {
     id: string;
     eyebrow: string;
@@ -94,11 +110,13 @@ export interface SiteConfig {
   };
   footer: {
     id: string;
+    eyebrow: string;
     headline: string;
     subline: string;
     emailCtaLabel: string;
     copyEmailLabel: string;
     copiedLabel: string;
+    expectationLine: string;
   };
 }
 
@@ -110,7 +128,7 @@ export const siteConfig: SiteConfig = {
   },
   contact: {
     email: 'YOUR_EMAIL',
-    defaultSubject: 'System Build / Hardening Inquiry',
+    defaultSubject: 'System Scope / Blocker Review',
     defaultBody:
       'Goal (0 -> 1 custom system or blocker removal):\n\nStack (React / FastAPI / Supabase / Stripe / AI):\n\nProject spec, repo summary, or error log:',
     githubUrl: 'YOUR_GITHUB_URL',
@@ -119,6 +137,7 @@ export const siteConfig: SiteConfig = {
   nav: {
     links: [
       { label: 'Capabilities', href: '#capabilities' },
+      { label: 'Systems', href: '#shipped' },
       { label: 'Process', href: '#process' },
     ],
     ctaLabel: 'Scope a System',
@@ -195,9 +214,49 @@ export const siteConfig: SiteConfig = {
       },
     ],
   },
+  shippedSystems: {
+    id: 'shipped',
+    eyebrow: '02 / SHIPPED SYSTEMS',
+    heading: 'Production architectures in the wild.',
+    items: [
+      {
+        id: 'iris',
+        codename: 'IRIS',
+        subtitle: 'Multi-Agent MCP Knowledge Bus',
+        problem:
+          'Fragmented context across LLM tools and high-latency voice pipelines.',
+        architecture:
+          'FastAPI + SQLAlchemy + SQLite memory graph, custom MCP server, and real-time voice noise-gating.',
+        stack: ['Python', 'FastAPI', 'MCP', 'React', 'SQLite'],
+        walkthroughUrl: '',
+      },
+      {
+        id: 'netr',
+        codename: 'NETR',
+        subtitle: 'Multi-Camera Intelligence & RBAC Engine',
+        problem:
+          'Unifying heterogeneous video streams with strict role-isolated access and entity tracking.',
+        architecture:
+          'Multi-corridor ingestion pipeline, automated plate/event reconstruction, and vertical + horizontal RBAC enforcement.',
+        stack: ['Computer Vision', 'RBAC', 'Event Pipeline', 'Python'],
+        walkthroughUrl: '',
+      },
+      {
+        id: 'forge',
+        codename: 'FORGE',
+        subtitle: 'Multi-Stage Coding Agent Harness',
+        problem:
+          'Fragile single-prompt agent loops failing across multi-provider LLM tool calls.',
+        architecture:
+          'Staged execution pipeline with streaming thought parsers, deterministic validation, and multi-provider routing.',
+        stack: ['Agent Harness', 'Streaming Parser', 'Multi-LLM', 'CLI'],
+        walkthroughUrl: '',
+      },
+    ],
+  },
   workflow: {
     id: 'process',
-    eyebrow: '02 / WORKFLOW',
+    eyebrow: '03 / WORKFLOW',
     heading: 'How we ship.',
     nodes: [
       {
@@ -224,12 +283,15 @@ export const siteConfig: SiteConfig = {
   },
   footer: {
     id: 'contact',
+    eyebrow: '04 / CONTACT',
     headline: 'Building from zero, or need blockers removed?',
     subline:
       'Send your project spec, repo summary, or error log — reply within hours.',
     emailCtaLabel: 'Send Spec or Log',
     copyEmailLabel: 'Copy Email',
     copiedLabel: 'Copied',
+    expectationLine:
+      'Free 15-minute triage · Fixed-scope quote within 24 hours · Direct engineer access',
   },
 };
 

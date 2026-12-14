@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -8,12 +8,12 @@ import {
 import {
   Bot,
   CheckCircle2,
-  CreditCard,
-  Database,
   Lock,
   Server,
+  ShieldCheck,
   Terminal,
   Unlock,
+  Webhook,
 } from 'lucide-react';
 import { siteConfig, type DiagnosticVisualId } from '../config';
 
@@ -40,18 +40,26 @@ function AgentPipelineMicroVisual({ active }: { active: boolean }) {
   const nodes = [
     { label: 'Input', icon: Terminal },
     { label: 'Router', icon: Bot },
-    { label: 'DB', icon: Database },
+    { label: 'Guard', icon: ShieldCheck },
   ];
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-3">
       <div className="relative flex w-full items-center justify-between px-1">
-        <div className="pointer-events-none absolute left-8 right-8 top-1/2 h-px -translate-y-1/2 bg-[#24242B]">
+        <div
+          className={`pointer-events-none absolute left-8 right-8 top-1/2 h-px -translate-y-1/2 transition-colors duration-300 ${
+            active ? 'bg-[#10B981]/45' : 'bg-[#24242B]'
+          }`}
+        >
           <motion.span
-            className="absolute -top-[3px] h-[6px] w-[6px] rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]"
+            className={`absolute -top-[3px] h-[6px] w-[6px] rounded-full transition-colors duration-300 ${
+              active
+                ? 'bg-[#10B981] shadow-[0_0_10px_#10B981]'
+                : 'bg-[#71717A]'
+            }`}
             animate={{ left: ['0%', '50%', '96%'], opacity: [0, 1, 0] }}
             transition={{
-              duration: active ? 1.35 : 2.4,
+              duration: active ? 1.25 : 2.6,
               repeat: Infinity,
               ease: 'easeInOut',
             }}
@@ -60,20 +68,25 @@ function AgentPipelineMicroVisual({ active }: { active: boolean }) {
 
         {nodes.map((node, idx) => {
           const Icon = node.icon;
+          const isGuardrailNode = idx >= 1;
           return (
             <motion.div
               key={node.label}
               animate={{
-                borderColor: active
-                  ? 'rgba(16, 185, 129, 0.45)'
-                  : ['rgba(38,38,46,1)', 'rgba(16,185,129,0.4)', 'rgba(38,38,46,1)'],
-                backgroundColor: active ? 'rgba(10, 25, 20, 0.9)' : 'rgba(17, 17, 21, 0.95)',
+                borderColor:
+                  active && isGuardrailNode
+                    ? 'rgba(16, 185, 129, 0.55)'
+                    : active
+                      ? 'rgba(16, 185, 129, 0.35)'
+                      : 'rgba(38, 38, 46, 1)',
+                backgroundColor:
+                  active && isGuardrailNode
+                    ? 'rgba(10, 28, 22, 0.95)'
+                    : active
+                      ? 'rgba(10, 22, 18, 0.9)'
+                      : 'rgba(17, 17, 21, 0.95)',
               }}
-              transition={{
-                duration: active ? 0.25 : 2.4,
-                delay: active ? idx * 0.06 : idx * 0.7,
-                repeat: active ? 0 : Infinity,
-              }}
+              transition={{ duration: 0.25, delay: idx * 0.05 }}
               className="relative z-10 flex w-[72px] flex-col items-center rounded-[7px] border py-2 text-center"
             >
               <Icon
@@ -81,14 +94,31 @@ function AgentPipelineMicroVisual({ active }: { active: boolean }) {
                   active ? 'text-[#34D399]' : 'text-[#A1A1AA]'
                 }`}
               />
-              <span className="mt-1 font-mono text-[9px] text-[#D4D4D8]">{node.label}</span>
+              <span
+                className={`mt-1 font-mono text-[9px] transition-colors duration-200 ${
+                  active ? 'text-[#ECFDF5]' : 'text-[#A1A1AA]'
+                }`}
+              >
+                {node.label}
+              </span>
             </motion.div>
           );
         })}
       </div>
 
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#34D399]">
-        {active ? 'ORCHESTRATED · 200 OK' : 'AGENT -> STRUCTURED DB'}
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+          active
+            ? 'border-[#10B981]/35 bg-[#10B981]/10 text-[#34D399]'
+            : 'border-white/[0.06] bg-white/[0.02] text-[#71717A]'
+        }`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
+            active ? 'bg-[#10B981]' : 'bg-[#52525B]'
+          }`}
+        />
+        {active ? 'DETERMINISTIC GATE: ACTIVE' : 'AGENT -> STRUCTURED DB'}
       </span>
     </div>
   );
@@ -96,34 +126,91 @@ function AgentPipelineMicroVisual({ active }: { active: boolean }) {
 
 function FullStackBackendMicroVisual({ active }: { active: boolean }) {
   const layers = [
-    { name: 'React Client', tag: 'TSX' },
-    { name: 'FastAPI Core', tag: 'API' },
-    { name: 'Postgres', tag: 'SQL' },
+    { name: 'React Client', tag: 'TSX', highlight: false },
+    { name: 'FastAPI Core', tag: 'API', highlight: true },
+    { name: 'Postgres', tag: 'DB', highlight: true },
   ];
 
   return (
-    <div className="flex h-full w-full flex-col justify-center gap-2 px-1">
-      {layers.map((layer, idx) => (
-        <motion.div
-          key={layer.name}
-          animate={{
-            borderColor: active ? 'rgba(16, 185, 129, 0.32)' : 'rgba(255, 255, 255, 0.08)',
-            backgroundColor: active ? 'rgba(16, 185, 129, 0.07)' : 'rgba(17, 17, 21, 0.8)',
-          }}
-          transition={{ duration: 0.25, delay: idx * 0.05 }}
-          className="flex items-center justify-between rounded-[6px] border px-3 py-1.5 font-mono text-[10px]"
+    <div className="flex h-full w-full flex-col justify-between gap-1.5 px-1 py-0.5">
+      <div className="relative flex flex-col gap-1.5">
+        {/* Vertical flow line emphasizing API -> DB */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[17px] top-[14px] bottom-[14px] w-px bg-[#24242B]"
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute left-[17px] top-[50%] bottom-[14px] w-px transition-colors duration-300 ${
+            active ? 'bg-[#10B981]/75 shadow-[0_0_8px_#10B981]' : 'bg-[#24242B]'
+          }`}
         >
-          <span className="flex items-center gap-2 text-[#D4D4D8]">
+          {active && (
             <motion.span
-              animate={{ opacity: [0.45, 1, 0.45] }}
-              transition={{ duration: 2, delay: idx * 0.35, repeat: Infinity }}
-              className="h-1.5 w-1.5 rounded-full bg-[#10B981]"
+              className="absolute -left-[2.5px] h-[6px] w-[6px] rounded-full bg-[#34D399] shadow-[0_0_8px_#10B981]"
+              animate={{ top: ['0%', '88%'], opacity: [0, 1, 0] }}
+              transition={{ duration: 1.15, repeat: Infinity, ease: 'easeInOut' }}
             />
-            {layer.name}
-          </span>
-          <span className="text-[9px] tracking-[0.08em] text-[#71717A]">{layer.tag}</span>
-        </motion.div>
-      ))}
+          )}
+        </div>
+
+        {layers.map((layer, idx) => (
+          <motion.div
+            key={layer.name}
+            animate={{
+              borderColor:
+                active && layer.highlight
+                  ? 'rgba(16, 185, 129, 0.42)'
+                  : active
+                    ? 'rgba(255, 255, 255, 0.14)'
+                    : 'rgba(255, 255, 255, 0.08)',
+              backgroundColor:
+                active && layer.highlight
+                  ? 'rgba(16, 185, 129, 0.09)'
+                  : 'rgba(17, 17, 21, 0.85)',
+            }}
+            transition={{ duration: 0.25, delay: idx * 0.05 }}
+            className="relative z-10 flex items-center justify-between rounded-[6px] border px-3 py-1 font-mono text-[10px]"
+          >
+            <span className="flex items-center gap-2 text-[#D4D4D8]">
+              <span
+                className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
+                  active && layer.highlight
+                    ? 'bg-[#10B981] shadow-[0_0_6px_#10B981]'
+                    : active
+                      ? 'bg-[#A1A1AA]'
+                      : 'bg-[#52525B]'
+                }`}
+              />
+              {layer.name}
+            </span>
+            <span
+              className={`text-[9px] tracking-[0.08em] transition-colors duration-200 ${
+                active && layer.highlight ? 'text-[#34D399]' : 'text-[#71717A]'
+              }`}
+            >
+              {layer.tag}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="flex justify-center">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+            active
+              ? 'border-[#10B981]/35 bg-[#10B981]/10 text-[#34D399]'
+              : 'border-white/[0.06] bg-white/[0.02] text-[#71717A]'
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
+              active ? 'bg-[#10B981]' : 'bg-[#52525B]'
+            }`}
+          />
+          {active ? 'STRICT TYPES · ZERO LEAKS' : 'API -> DB FLOW'}
+        </span>
+      </div>
     </div>
   );
 }
@@ -132,36 +219,65 @@ function BillingAuthMicroVisual({ active }: { active: boolean }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-3">
       <div className="relative flex w-full items-center justify-between px-2">
-        <div className="pointer-events-none absolute left-11 right-11 top-1/2 h-px -translate-y-1/2 bg-[#24242B]">
+        <div
+          className={`pointer-events-none absolute left-11 right-11 top-1/2 h-px -translate-y-1/2 transition-colors duration-300 ${
+            active ? 'bg-[#10B981]/50' : 'bg-[#24242B]'
+          }`}
+        >
           <motion.span
-            className="absolute -top-[3px] h-[7px] w-[7px] rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981]"
+            className={`absolute -top-[3px] h-[7px] w-[7px] rounded-full transition-colors duration-300 ${
+              active
+                ? 'bg-[#10B981] shadow-[0_0_10px_#10B981]'
+                : 'bg-[#71717A]'
+            }`}
             animate={{ left: ['0%', '92%'], opacity: [0, 1, 0] }}
             transition={{
-              duration: active ? 1.2 : 1.9,
+              duration: active ? 1.1 : 2.2,
               repeat: Infinity,
               ease: 'easeInOut',
             }}
           />
         </div>
 
-        <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#26262E] bg-[#111115]">
-          <CreditCard className="h-4 w-4 text-[#D4D4D8]" />
+        <div
+          className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-[8px] border transition-colors duration-200 ${
+            active
+              ? 'border-[#10B981]/50 bg-[#0A1914] text-[#34D399]'
+              : 'border-[#26262E] bg-[#111115] text-[#A1A1AA]'
+          }`}
+        >
+          <Webhook className="h-4 w-4" />
         </div>
 
         <div
           className={`relative z-10 flex items-center gap-1.5 rounded-[8px] border px-2.5 py-2 font-mono text-[9px] uppercase tracking-[0.06em] transition-colors duration-200 ${
             active
-              ? 'border-[#10B981]/50 bg-[#0A1914] text-[#34D399]'
-              : 'border-[#10B981]/25 bg-[#0A1511] text-[#6EE7B7]'
+              ? 'border-[#10B981]/55 bg-[#0A1914] text-[#34D399]'
+              : 'border-[#26262E] bg-[#111115] text-[#A1A1AA]'
           }`}
         >
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span>SUB ACTIVE</span>
+          <CheckCircle2
+            className={`h-3.5 w-3.5 shrink-0 transition-colors duration-200 ${
+              active ? 'text-[#34D399]' : 'text-[#71717A]'
+            }`}
+          />
+          <span>{active ? 'SESSION SYNCED' : 'SESSION'}</span>
         </div>
       </div>
 
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#34D399]">
-        {active ? 'WEBHOOK VERIFIED · SYNCED' : 'SUBSCRIPTION ACTIVE'}
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+          active
+            ? 'border-[#10B981]/35 bg-[#10B981]/10 text-[#34D399]'
+            : 'border-white/[0.06] bg-white/[0.02] text-[#71717A]'
+        }`}
+      >
+        <span
+          className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 ${
+            active ? 'bg-[#10B981]' : 'bg-[#52525B]'
+          }`}
+        />
+        {active ? 'WEBHOOK VERIFIED · 200 OK' : 'WEBHOOK -> SESSION'}
       </span>
     </div>
   );
@@ -267,14 +383,23 @@ function BentoCard({
   id,
   title,
   caption,
+  active,
+  pressed,
+  onToggle,
+  onHoverStart,
+  onHoverEnd,
   enablePointerFx,
 }: {
   id: DiagnosticVisualId;
   title: string;
   caption: string;
+  active: boolean;
+  pressed: boolean;
+  onToggle: () => void;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
   enablePointerFx: boolean;
 }) {
-  const [hovered, setHovered] = useState(false);
   const cardX = useMotionValue(-300);
   const cardY = useMotionValue(-300);
 
@@ -288,13 +413,40 @@ function BentoCard({
     cardY.set(event.clientY - rect.top);
   };
 
+  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return;
+    onHoverStart();
+  };
+
+  const handlePointerLeave = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return;
+    onHoverEnd();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onToggle();
+    }
+  };
+
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={pressed}
+      data-card-id={id}
+      data-active={active ? 'true' : 'false'}
       onPointerMove={handlePointerMove}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onClick={() => setHovered((prev) => !prev)}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[10px] border border-white/[0.07] bg-[#0B0B0F]/70 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300 hover:border-white/[0.16]"
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onClick={onToggle}
+      onKeyDown={handleKeyDown}
+      className={`group relative flex h-full cursor-pointer select-none flex-col overflow-hidden rounded-[10px] border bg-[#0B0B0F]/70 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300 ${
+        active
+          ? 'border-[#10B981]/35'
+          : 'border-white/[0.07] hover:border-white/[0.16]'
+      }`}
     >
       {/* Dynamic 1px cursor-tracked sheen overlay (crimson idle -> emerald fixed on hover) */}
       {enablePointerFx && (
@@ -303,14 +455,14 @@ function BentoCard({
             aria-hidden="true"
             style={{ background: idleSheenBg }}
             className={`pointer-events-none absolute inset-0 rounded-[10px] transition-opacity duration-300 ${
-              hovered ? 'opacity-0' : 'opacity-100'
+              active ? 'opacity-0' : 'opacity-100'
             }`}
           />
           <motion.div
             aria-hidden="true"
             style={{ background: fixedSheenBg }}
             className={`pointer-events-none absolute inset-0 rounded-[10px] transition-opacity duration-300 ${
-              hovered ? 'opacity-100' : 'opacity-0'
+              active ? 'opacity-100' : 'opacity-0'
             }`}
           />
         </>
@@ -321,12 +473,12 @@ function BentoCard({
         style={INNER_DOT_MATRIX_STYLE}
         className="relative z-10 flex h-[156px] w-full items-center justify-center rounded-[8px] border border-white/[0.05] bg-[#07070A]/80 p-3"
       >
-        {id === 'pipeline' && <AgentPipelineMicroVisual active={hovered} />}
-        {id === 'backend' && <FullStackBackendMicroVisual active={hovered} />}
-        {id === 'billing' && <BillingAuthMicroVisual active={hovered} />}
-        {id === 'rls' && <RlsMicroVisual active={hovered} />}
-        {id === 'keys' && <ExposedKeysMicroVisual active={hovered} />}
-        {id === 'regressions' && <RegressionsMicroVisual active={hovered} />}
+        {id === 'pipeline' && <AgentPipelineMicroVisual active={active} />}
+        {id === 'backend' && <FullStackBackendMicroVisual active={active} />}
+        {id === 'billing' && <BillingAuthMicroVisual active={active} />}
+        {id === 'rls' && <RlsMicroVisual active={active} />}
+        {id === 'keys' && <ExposedKeysMicroVisual active={active} />}
+        {id === 'regressions' && <RegressionsMicroVisual active={active} />}
       </div>
 
       {/* Ultra-Lean Copy */}
@@ -344,6 +496,8 @@ export function DiagnosticsBento() {
   const { diagnostics } = siteConfig;
   const prefersReducedMotion = useReducedMotion();
   const [finePointer, setFinePointer] = useState(false);
+  const [activeCardId, setActiveCardId] = useState<DiagnosticVisualId | null>(null);
+  const [hoveredCardId, setHoveredCardId] = useState<DiagnosticVisualId | null>(null);
 
   const mouseX = useMotionValue(-600);
   const mouseY = useMotionValue(-600);
@@ -450,20 +604,40 @@ export function DiagnosticsBento() {
             </h2>
           </div>
           <p className="font-mono text-[11px] text-[#52525B]">
-            Hover any module to inspect architecture
+            {!finePointer ? (
+              'Tap any module to inspect architecture'
+            ) : (
+              <>
+                <span className="sm:hidden">Tap any module to inspect architecture</span>
+                <span className="hidden sm:inline">Hover any module to inspect architecture</span>
+              </>
+            )}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {diagnostics.items.map((item) => (
-            <BentoCard
-              key={item.id}
-              id={item.id}
-              title={item.title}
-              caption={item.caption}
-              enablePointerFx={enablePointerFx}
-            />
-          ))}
+          {diagnostics.items.map((item) => {
+            const isPressed = activeCardId === item.id;
+            const isActive = isPressed || hoveredCardId === item.id;
+            return (
+              <BentoCard
+                key={item.id}
+                id={item.id}
+                title={item.title}
+                caption={item.caption}
+                active={isActive}
+                pressed={isPressed}
+                onToggle={() =>
+                  setActiveCardId((prev) => (prev === item.id ? null : item.id))
+                }
+                onHoverStart={() => setHoveredCardId(item.id)}
+                onHoverEnd={() =>
+                  setHoveredCardId((prev) => (prev === item.id ? null : prev))
+                }
+                enablePointerFx={enablePointerFx}
+              />
+            );
+          })}
         </div>
       </div>
     </section>
